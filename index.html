@@ -1,6 +1,3 @@
-
-
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -43,6 +40,10 @@
     .bar-fill { height: 100%; }
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none; }
+    .weekly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .weekly-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .weekly-card h4 { margin: 0 0 8px; color: var(--accent); font-size: 15px; }
+    .weekly-card p { margin: 6px 0; font-size: 13px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -81,6 +82,7 @@
         <button type="button" class="secondary" data-page="page-nutrition">2. Kalori & Lif</button>
         <button type="button" class="secondary" data-page="page-queue">3. Sıra Yoğunluğu</button>
         <button type="button" class="secondary" data-page="page-feedback">4. Oylama & Yorumlar</button>
+        <button type="button" class="secondary" data-page="page-weekly">5. Haftalık Menü</button>
       </nav>
 
       <div id="page-menu" class="card page-section">
@@ -135,6 +137,14 @@
         </form>
         <div id="comment-list"></div>
       </div>
+
+      <div id="page-weekly" class="card page-section hidden">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
+          <h2 style="margin:0;">Haftalık Menü</h2>
+          <span class="muted">Pazartesi – Pazar</span>
+        </div>
+        <div id="weekly-list" class="weekly-grid"></div>
+      </div>
     </section>
   </div>
 
@@ -154,6 +164,15 @@
         { id: "a4", name: "Salata", kcal: 70, fiber: 2.7 }
       ]
     };
+    const WEEKLY_MENU = [
+      { day: "Pazartesi", ogle: "Mercimek Çorbası, Tavuk Sote, Pirinç Pilavı, Yoğurt", aksam: "Ezogelin Çorbası, Kıymalı Fasulye, Bulgur Pilavı, Cacık" },
+      { day: "Salı", ogle: "Yayla Çorbası, Fırın Köfte, Makarna, Salata", aksam: "Domates Çorbası, Zeytinyağlı Taze Fasulye, Erişte, Yoğurt" },
+      { day: "Çarşamba", ogle: "Tarhana Çorbası, Etli Nohut, Bulgur Pilavı, Turşu", aksam: "Sebze Çorbası, Izgara Tavuk, Pirinç Pilavı, Salata" },
+      { day: "Perşembe", ogle: "Şehriye Çorbası, Karnıyarık, Pirinç Pilavı, Cacık", aksam: "Yayla Çorbası, Kıymalı Ispanak, Börek, Yoğurt" },
+      { day: "Cuma", ogle: "Mercimek Çorbası, Fırın Tavuk, Patates Püresi, Salata", aksam: "Ezogelin Çorbası, Kuru Fasulye, Bulgur Pilavı, Ayran" },
+      { day: "Cumartesi", ogle: "Domates Çorbası, Mantar Sote, Erişte, Yoğurt", aksam: "Sebze Çorbası, Köfte, Makarna, Salata" },
+      { day: "Pazar", ogle: "Tavuk Suyu Çorbası, Haşlama Tavuk, Pilav, Komposto", aksam: "Mercimek Çorbası, Zeytinyağlı Barbunya, Salata, Yoğurt" }
+    ];
     let authMode = "login", currentPeriod = "ogle", currentPage = "page-menu", stackedMode = false;
     const readJSON = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
     const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -174,7 +193,7 @@
       document.getElementById("btn-logout").classList.toggle("hidden", !logged);
       document.getElementById("btn-view-mode").classList.toggle("hidden", !logged);
       document.getElementById("session-info").textContent = logged ? `Hazırlayan: Elif Berk • Kullanıcı: ${session}` : "Hazırlayan: Elif Berk • Misafir modu";
-      if (logged) { applyPageMode(); renderMenu(); renderSelected(); renderCrowd(); renderVotes(); renderComments(); }
+      if (logged) { applyPageMode(); renderMenu(); renderSelected(); renderCrowd(); renderVotes(); renderComments(); renderWeekly(); }
     }
 
     function renderMenu() {
@@ -218,6 +237,16 @@
       document.getElementById("comment-list").innerHTML = list.length
         ? list.map(c => `<div class="comment-item"><strong>${esc(c.author)}</strong> <span class="muted">• ${esc(c.date)}</span><div style="margin-top:4px;">${esc(c.text)}</div></div>`).join("")
         : '<div class="comment-item muted">Henüz yorum veya şikayet yok.</div>';
+    }
+
+    function renderWeekly() {
+      document.getElementById("weekly-list").innerHTML = WEEKLY_MENU.map(item =>
+        `<div class="weekly-card">
+          <h4>${item.day}</h4>
+          <p><strong>Öğle:</strong> ${item.ogle}</p>
+          <p><strong>Akşam:</strong> ${item.aksam}</p>
+        </div>`
+      ).join("");
     }
 
     document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => { currentPage = b.dataset.page; stackedMode = false; applyPageMode(); }));
