@@ -1,0 +1,261 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yemekhane Menü Uygulaması | Elif Berk</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --border: #334155;
+      --ok: #22c55e;
+      --mid: #eab308;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .topbar, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .topbar h1 { margin: 0; font-size: 20px; }
+    .nav-bar, .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .auth-box { max-width: 460px; margin: 24px auto; }
+    .brand-header { text-align: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); margin-bottom: 10px; font: inherit; }
+    button { padding: 9px 14px; border-radius: 8px; border: none; background: var(--accent); color: #06202a; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; color: var(--text); }
+    .meal-item, .stat-box, .comment-item { padding: 11px 13px; background: var(--panel-2); border-radius: 8px; margin-top: 8px; }
+    .meal-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .comment-item { border-left: 3px solid var(--accent); }
+    .vote-row { display: grid; grid-template-columns: 105px 1fr 78px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+    .bar-bg { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Yemekhane Menü Uygulaması</h1>
+        <div class="muted" id="session-info">Hazırlayan: Elif Berk • Misafir modu</div>
+      </div>
+      <div class="row-actions">
+        <button id="btn-view-mode" class="secondary hidden" type="button">Mod: Ayrı Sayfalar</button>
+        <button id="btn-logout" class="secondary hidden" type="button">Çıkış Yap</button>
+      </div>
+    </div>
+
+    <section id="auth-screen" class="card auth-box">
+      <div class="brand-header">
+        <h2 style="margin:0; font-size:24px;">Yemekhane Menü Uygulaması</h2>
+        <div style="margin-top:6px; font-weight:600;">Elif Berk</div>
+      </div>
+      <div class="tabs">
+        <button id="tab-login" type="button">Giriş Yap</button>
+        <button id="tab-register" class="secondary" type="button">Kayıt Ol</button>
+      </div>
+      <form id="auth-form">
+        <input id="auth-user" type="text" placeholder="Öğrenci No / E-posta" required />
+        <input id="auth-pass" type="password" placeholder="Şifre (en az 4 karakter)" minlength="4" required />
+        <button id="auth-submit" type="submit" style="width:100%;">Giriş Yap</button>
+        <div id="auth-msg" class="muted" style="margin-top:8px;"></div>
+      </form>
+    </section>
+
+    <section id="app-screen" class="hidden">
+      <nav class="nav-bar" id="page-nav">
+        <button type="button" data-page="page-menu">1. Günlük Menü</button>
+        <button type="button" class="secondary" data-page="page-nutrition">2. Kalori & Lif</button>
+        <button type="button" class="secondary" data-page="page-queue">3. Sıra Yoğunluğu</button>
+        <button type="button" class="secondary" data-page="page-feedback">4. Oylama & Yorumlar</button>
+      </nav>
+
+      <div id="page-menu" class="card page-section">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
+          <h2 style="margin:0;">Günlük Menü</h2>
+          <div class="row-actions">
+            <button id="btn-ogle" type="button">Öğle</button>
+            <button id="btn-aksam" class="secondary" type="button">Akşam</button>
+          </div>
+        </div>
+        <div id="meal-list"></div>
+      </div>
+
+      <div id="page-nutrition" class="card page-section hidden">
+        <h2 style="margin-top:0;">Kalori & Lif Hesaplayıcı</h2>
+        <div id="selected-list"></div>
+        <div class="stat-box"><strong>Toplam Kalori:</strong> <span id="total-kcal">0</span> kcal</div>
+        <div class="stat-box"><strong>Toplam Lif:</strong> <span id="total-fiber">0.0</span> g</div>
+        <div class="row-actions" style="margin-top:12px;">
+          <button type="button" data-page="page-menu">Menüye Dön</button>
+          <button id="btn-clear-meals" class="secondary" type="button">Seçimi Temizle</button>
+        </div>
+      </div>
+
+      <div id="page-queue" class="card page-section hidden">
+        <h2 style="margin-top:0;">Sıra Yoğunluğu</h2>
+        <div class="row-actions" style="margin:12px 0;">
+          <button type="button" data-crowd="Az" style="background:var(--ok); color:#052e16;">Az</button>
+          <button type="button" data-crowd="Orta" style="background:var(--mid); color:#1f1600;">Orta</button>
+          <button type="button" data-crowd="Yoğun" style="background:var(--bad); color:#fff;">Yoğun</button>
+        </div>
+        <div class="stat-box">
+          <strong>Güncel Durum:</strong> <span id="crowd-status">Orta</span>
+          <div class="muted" id="crowd-updated">Henüz güncelleme yapılmadı.</div>
+        </div>
+      </div>
+
+      <div id="page-feedback" class="card page-section hidden">
+        <h2 style="margin-top:0;">Menü Oylaması</h2>
+        <div class="row-actions" style="margin-bottom:10px;">
+          <button type="button" data-vote="good">Çok İyi</button>
+          <button type="button" class="secondary" data-vote="mid">İdare Eder</button>
+          <button type="button" class="secondary" data-vote="bad">Beğenmedim</button>
+        </div>
+        <div id="vote-bars"></div>
+        <hr style="border-color:var(--border); margin:16px 0;" />
+        <h3>Son Yorumlar & Şikayetler</h3>
+        <form id="comment-form">
+          <input id="comment-author" type="text" placeholder="Ad / Misafir (isteğe bağlı)" />
+          <textarea id="comment-text" rows="2" placeholder="Yorum veya şikayet yaz..." required></textarea>
+          <button type="submit">Gönder</button>
+        </form>
+        <div id="comment-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const KEYS = { users: "yk_u", session: "yk_s", votes: "yk_v", comments: "yk_c", selected: "yk_m", crowd: "yk_q" };
+    const MENUS = {
+      ogle: [
+        { id: "m1", name: "Mercimek Çorbası", kcal: 160, fiber: 4.5 },
+        { id: "m2", name: "Tavuk Sote", kcal: 410, fiber: 2.8 },
+        { id: "m3", name: "Pirinç Pilavı", kcal: 340, fiber: 1.2 },
+        { id: "m4", name: "Yoğurt", kcal: 110, fiber: 0.0 }
+      ],
+      aksam: [
+        { id: "a1", name: "Yayla Çorbası", kcal: 180, fiber: 2.2 },
+        { id: "a2", name: "Kuru Fasulye", kcal: 390, fiber: 9.4 },
+        { id: "a3", name: "Bulgur Pilavı", kcal: 290, fiber: 6.1 },
+        { id: "a4", name: "Salata", kcal: 70, fiber: 2.7 }
+      ]
+    };
+    let authMode = "login", currentPeriod = "ogle", currentPage = "page-menu", stackedMode = false;
+    const readJSON = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+    const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    function applyPageMode() {
+      const modeBtn = document.getElementById("btn-view-mode");
+      document.querySelectorAll(".page-section").forEach(s => s.classList.toggle("hidden", !stackedMode && s.id !== currentPage));
+      document.querySelectorAll("#page-nav button").forEach(b => b.className = (!stackedMode && b.dataset.page === currentPage) ? "" : "secondary");
+      modeBtn.textContent = stackedMode ? "Mod: Alt Alta Liste" : "Mod: Ayrı Sayfalar";
+    }
+
+    function renderAuth() {
+      const session = readJSON(KEYS.session, null);
+      const logged = Boolean(session);
+      document.getElementById("auth-screen").classList.toggle("hidden", logged);
+      document.getElementById("app-screen").classList.toggle("hidden", !logged);
+      document.getElementById("btn-logout").classList.toggle("hidden", !logged);
+      document.getElementById("btn-view-mode").classList.toggle("hidden", !logged);
+      document.getElementById("session-info").textContent = logged ? `Hazırlayan: Elif Berk • Kullanıcı: ${session}` : "Hazırlayan: Elif Berk • Misafir modu";
+      if (logged) { applyPageMode(); renderMenu(); renderSelected(); renderCrowd(); renderVotes(); renderComments(); }
+    }
+
+    function renderMenu() {
+      const selected = readJSON(KEYS.selected, []);
+      document.getElementById("btn-ogle").className = currentPeriod === "ogle" ? "" : "secondary";
+      document.getElementById("btn-aksam").className = currentPeriod === "aksam" ? "" : "secondary";
+      document.getElementById("meal-list").innerHTML = MENUS[currentPeriod].map(item => {
+        const exists = selected.some(s => s.id === item.id);
+        return `<div class="meal-item"><div><strong>${item.name}</strong><div class="muted">${item.kcal} kcal • ${item.fiber.toFixed(1)} g lif</div></div><button type="button" data-meal="${item.id}">${exists ? "Çıkar" : "+ Ekle"}</button></div>`;
+      }).join("");
+    }
+
+    function renderSelected() {
+      const selected = readJSON(KEYS.selected, []);
+      document.getElementById("selected-list").innerHTML = selected.length
+        ? selected.map(s => `<div class="meal-item"><span>${s.name}</span><span class="muted">${s.kcal} kcal • ${Number(s.fiber||0).toFixed(1)} g lif</span></div>`).join("")
+        : '<div class="stat-box muted">Henüz yemek seçilmedi.</div>';
+      document.getElementById("total-kcal").textContent = selected.reduce((a,s) => a + s.kcal, 0);
+      document.getElementById("total-fiber").textContent = selected.reduce((a,s) => a + Number(s.fiber||0), 0).toFixed(1);
+    }
+
+    function renderCrowd() {
+      const c = readJSON(KEYS.crowd, { level: "Orta", updated: "Henüz güncelleme yapılmadı." });
+      document.getElementById("crowd-status").textContent = c.level;
+      document.getElementById("crowd-updated").textContent = c.updated;
+    }
+
+    function renderVotes() {
+      const v = readJSON(KEYS.votes, { good: 0, mid: 0, bad: 0 });
+      const total = v.good + v.mid + v.bad;
+      const pct = n => total ? Math.round((n / total) * 100) : 0;
+      document.getElementById("vote-bars").innerHTML = [
+        ["Çok İyi", v.good, "var(--ok)"],
+        ["İdare Eder", v.mid, "var(--mid)"],
+        ["Beğenmedim", v.bad, "var(--bad)"]
+      ].map(([label, n, color]) => `<div class="vote-row"><span>${label}</span><div class="bar-bg"><div class="bar-fill" style="width:${pct(n)}%;background:${color};"></div></div><span>%${pct(n)} (${n})</span></div>`).join("") + `<div class="muted">${total} oy</div>`;
+    }
+
+    function renderComments() {
+      const list = readJSON(KEYS.comments, []);
+      document.getElementById("comment-list").innerHTML = list.length
+        ? list.map(c => `<div class="comment-item"><strong>${esc(c.author)}</strong> <span class="muted">• ${esc(c.date)}</span><div style="margin-top:4px;">${esc(c.text)}</div></div>`).join("")
+        : '<div class="comment-item muted">Henüz yorum veya şikayet yok.</div>';
+    }
+
+    document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => { currentPage = b.dataset.page; stackedMode = false; applyPageMode(); }));
+    document.getElementById("btn-view-mode").addEventListener("click", () => { stackedMode = !stackedMode; applyPageMode(); });
+    document.getElementById("tab-login").addEventListener("click", () => { authMode = "login"; document.getElementById("tab-login").className = ""; document.getElementById("tab-register").className = "secondary"; document.getElementById("auth-submit").textContent = "Giriş Yap"; });
+    document.getElementById("tab-register").addEventListener("click", () => { authMode = "register"; document.getElementById("tab-register").className = ""; document.getElementById("tab-login").className = "secondary"; document.getElementById("auth-submit").textContent = "Kayıt Ol"; });
+
+    document.getElementById("auth-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const u = document.getElementById("auth-user").value.trim(), p = document.getElementById("auth-pass").value, msg = document.getElementById("auth-msg"), users = readJSON(KEYS.users, {});
+      if (authMode === "register") { if (users[u]) { msg.textContent = "Bu kullanıcı zaten kayıtlı."; return; } users[u] = p; writeJSON(KEYS.users, users); writeJSON(KEYS.session, u); renderAuth(); }
+      else { if (!users[u] || users[u] !== p) { msg.textContent = "Bilgiler hatalı. Kayıt Ol sekmesini dene."; return; } writeJSON(KEYS.session, u); renderAuth(); }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => { localStorage.removeItem(KEYS.session); renderAuth(); });
+    document.getElementById("btn-ogle").addEventListener("click", () => { currentPeriod = "ogle"; renderMenu(); });
+    document.getElementById("btn-aksam").addEventListener("click", () => { currentPeriod = "aksam"; renderMenu(); });
+
+    document.getElementById("meal-list").addEventListener("click", e => {
+      const id = e.target.dataset.meal; if (!id) return;
+      const meal = [...MENUS.ogle, ...MENUS.aksam].find(m => m.id === id); if (!meal) return;
+      const sel = readJSON(KEYS.selected, []);
+      const i = sel.findIndex(s => s.id === id);
+      if (i >= 0) sel.splice(i, 1); else sel.push(meal);
+      writeJSON(KEYS.selected, sel); renderMenu(); renderSelected();
+    });
+
+    document.getElementById("btn-clear-meals").addEventListener("click", () => { writeJSON(KEYS.selected, []); renderMenu(); renderSelected(); });
+    document.querySelectorAll("[data-crowd]").forEach(b => b.addEventListener("click", () => { writeJSON(KEYS.crowd, { level: b.dataset.crowd, updated: "Son güncelleme: " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) }); renderCrowd(); }));
+    document.querySelectorAll("[data-vote]").forEach(b => b.addEventListener("click", () => { const v = readJSON(KEYS.votes, { good: 0, mid: 0, bad: 0 }); v[b.dataset.vote] = (v[b.dataset.vote] || 0) + 1; writeJSON(KEYS.votes, v); renderVotes(); }));
+
+    document.getElementById("comment-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const authorEl = document.getElementById("comment-author"), textEl = document.getElementById("comment-text"), text = textEl.value.trim();
+      if (!text) return;
+      const comments = readJSON(KEYS.comments, []);
+      comments.unshift({ author: authorEl.value.trim() || readJSON(KEYS.session, "Misafir") || "Misafir", text, date: new Date().toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) });
+      writeJSON(KEYS.comments, comments); textEl.value = ""; renderComments();
+    });
+
+    renderAuth();
+  </script>
+</body>
+</html>
